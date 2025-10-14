@@ -162,7 +162,8 @@ class InferenceWrapper(ABC):
         if device is None:
             device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        self.model.to(device)  # type: ignore
+        if not (getattr(model, "is_loaded_in_8bit", False) or getattr(model, "is_loaded_in_4bit", False)):
+            self.model.to(device)  # type: ignore
         self.batch_size = batch_size
 
         assert callable(mode), "mode should be a callable function from `InferenceModes`"
@@ -187,16 +188,16 @@ class InferenceWrapper(ABC):
         Args:
             device (torch.device): wanted device (e.g., "cpu" or "cuda").
         """
-        self.model.to(device)  # type: ignore
+        self.model.to(device)
 
-    def to(self, device: torch.device):
+    def to(self, device: torch.device, dtype: torch.dtype | None = None):
         """
         Move the model to the specified device.
 
         Args:
             device (torch.device): The device to which the model should be moved.
         """
-        self.device = device
+        self.model.to(device=device, dtype=dtype)
 
     def cpu(self):
         """
@@ -209,6 +210,14 @@ class InferenceWrapper(ABC):
         Move the model to the GPU.
         """
         self.device = torch.device("cuda")
+
+    @property
+    def dtype(self):
+        return self.model.dtype
+
+    @dtype.setter
+    def dtype(self, dtype: torch.dtype):
+        self.model.to(dtype=dtype)
 
     def embed(self, model_inputs: TensorMapping) -> TensorMapping:
         """
@@ -285,7 +294,7 @@ class InferenceWrapper(ABC):
         if input_ids is not None:
             input_ids = input_ids.to(self.device)
         if inputs_embeds is not None:
-            inputs_embeds = inputs_embeds.to(self.device)
+            inputs_embeds = inputs_embeds.to(self.device, self.dtype)
         if attention_mask is not None:
             attention_mask = attention_mask.to(self.device)
 
@@ -295,7 +304,6 @@ class InferenceWrapper(ABC):
                 return self.model(inputs_embeds=inputs_embeds, attention_mask=attention_mask)
             except NotImplementedError as e:
                 raise IncompatibilityError from e
-
         return self.model(input_ids=input_ids, attention_mask=attention_mask)
 
     @overload
@@ -691,3 +699,4 @@ class InferenceWrapper(ABC):
             # check that the model input and target have the same batch size
             result = self._get_gradients_from_mapping(model_input, target, input_x_gradient=input_x_gradient)
             yield result
+ 
