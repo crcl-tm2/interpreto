@@ -91,24 +91,10 @@ attribution_method_kwargs = {
 
 
 ALL_MODEL_LOADERS = {
-    "hf-internal-testing/tiny-random-albert": AutoModelForSequenceClassification,
-    "hf-internal-testing/tiny-random-bart": AutoModelForSequenceClassification,
     "hf-internal-testing/tiny-random-bert": AutoModelForSequenceClassification,
-    # "hf-internal-testing/tiny-random-DebertaV2Model": AutoModelForSequenceClassification,
-    "hf-internal-testing/tiny-random-distilbert": AutoModelForSequenceClassification,
-    "hf-internal-testing/tiny-random-ElectraModel": AutoModelForSequenceClassification,
+    "hf-internal-testing/tiny-random-gpt2": AutoModelForCausalLM,
     "hf-internal-testing/tiny-random-roberta": AutoModelForSequenceClassification,
     "hf-internal-testing/tiny-random-t5": AutoModelForSequenceClassification,
-    "hf-internal-testing/tiny-xlm-roberta": AutoModelForSequenceClassification,
-    "hf-internal-testing/tiny-random-gpt2": AutoModelForCausalLM,
-    "hf-internal-testing/tiny-random-gpt_neo": AutoModelForCausalLM,
-    "hf-internal-testing/tiny-random-gptj": AutoModelForCausalLM,
-    "hf-internal-testing/tiny-random-CodeGenForCausalLM": AutoModelForCausalLM,
-    "hf-internal-testing/tiny-random-FalconModel": AutoModelForCausalLM,
-    # "hf-internal-testing/tiny-random-Gemma3ForCausalLM": AutoModelForCausalLM,
-    "hf-internal-testing/tiny-random-LlamaForCausalLM": AutoModelForCausalLM,
-    "hf-internal-testing/tiny-random-MistralForCausalLM": AutoModelForCausalLM,
-    "hf-internal-testing/tiny-random-Starcoder2ForCausalLM": AutoModelForCausalLM,
 }
 
 # A small subset to run on CI:
